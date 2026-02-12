@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FALCÓN TURISMO VIVO</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0a0a">
+    <link rel="apple-touch-icon" href="turismo-512.png">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --negro: #0a0a0a;
+            --dorado: #d4af37;
+            --plateado: #c0c0c0;
+            --verde: #1b5e20;
+            --verde-descarga: #28a745;
+        }
+
+        body {
+            background-color: var(--negro);
+            color: var(--plateado);
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding-bottom: 120px;
+        }
+
+        /* Header Centrado con Líneas Doradas */
+        header {
+            background: var(--negro);
+            padding: 40px 10px;
+            text-align: center;
+            border-bottom: 2px solid var(--dorado);
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            color: var(--plateado);
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: 900;
+            position: relative;
+            display: inline-block;
+        }
+
+        header h1::before, header h1::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 45px;
+            height: 2px;
+            background: var(--dorado);
+        }
+        header h1::before { left: -55px; }
+        header h1::after { right: -55px; }
+
+        /* Cuadrícula de Perfiles */
+        .contenedor-museos {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 15px;
+        }
+
+        .tarjeta-museo {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: 0.3s;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .tarjeta-museo:active {
+            background: var(--dorado);
+            transform: scale(0.96);
+        }
+
+        .tarjeta-museo:active h3 { color: var(--negro); }
+
+        .tarjeta-museo img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            border-bottom: 3px solid var(--verde);
+        }
+
+        .info-museo {
+            padding: 12px;
+            text-align: center;
+        }
+
+        .info-museo h3 {
+            margin: 0;
+            color: var(--dorado);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Botón Verde de Descarga (Solo Web) */
+        #contenedor-instalar {
+            display: none;
+            position: fixed;
+            bottom: 110px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            width: 85%;
+        }
+
+        #btn-instalar {
+            background-color: var(--verde-descarga);
+            color: white;
+            border: 2px solid var(--plateado);
+            padding: 15px;
+            border-radius: 30px;
+            width: 100%;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.6);
+        }
+
+        /* Botón Admin Micrófono */
+        .btn-admin {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(145deg, #d4af37, #b8860b);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--negro);
+            font-size: 1.8rem;
+            z-index: 999;
+            border: 2px solid var(--plateado);
+        }
+
+        #modal-voz {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.98);
+            z-index: 10000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .pulso {
+            width: 80px; height: 80px; background: var(--dorado);
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 2rem;
+            animation: ripple 1.2s infinite;
+        }
+
+        @keyframes ripple {
+            0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.6); }
+            100% { box-shadow: 0 0 0 30px rgba(212, 175, 55, 0); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Falcón Turismo Vivo</h1>
+</header>
+
+<div id="contenedor-instalar">
+    <button id="btn-instalar">
+        <i class="fas fa-cloud-download-alt"></i> DESCARGAR APP
+    </button>
+</div>
+
+<div class="contenedor-museos" id="grid-museos"></div>
+
+<div class="btn-admin" id="start-voice">
+    <i class="fas fa-microphone"></i>
+</div>
+
+<div id="modal-voz">
+    <div class="pulso">🎙️</div>
+    <h2 style="color: var(--dorado); margin-top: 20px;">ESCUCHANDO...</h2>
+    <p id="texto-capturado" style="color: white;">Diga el nombre del museo</p>
+    <button onclick="cerrarModal()" style="background: none; border: 1px solid var(--dorado); color: var(--dorado); padding: 10px 20px; margin-top: 40px;">CANCELAR</button>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBIMNw_d9IvniOC15bhgw8fXkl7L7T_Gpc",
+        authDomain: "falconturismovivo.firebaseapp.com",
+        projectId: "falconturismovivo",
+        storageBucket: "falconturismovivo.firebasestorage.app",
+        messagingSenderId: "162844055366",
+        appId: "1:162844055366:web:b73c140d924fcff90d7747"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const DRIVE_ID = "1XFVH_KesxsjENbNpBwKbk-iWQD5AzMLF";
+
+    // CARA A: RENDERIZAR
+    const grid = document.getElementById('grid-museos');
+    onSnapshot(collection(db, "perfiles"), (snap) => {
+        grid.innerHTML = "";
+        snap.forEach((doc) => {
+            const p = doc.data();
+            const card = document.createElement('div');
+            card.className = 'tarjeta-museo';
+            card.onclick = () => window.open(`https://drive.google.com/drive/folders/${p.drive_folder_id || DRIVE_ID}`, '_blank');
+            card.innerHTML = `<img src="https://via.placeholder.com/400x300/111/d4af37?text=MUSEO"><div class="info-museo"><h3>${p.nombre}</h3></div>`;
+            grid.appendChild(card);
+        });
+    });
+
+    // CARA B: VOZ
+    const btnMic = document.getElementById('start-voice');
+    const modal = document.getElementById('modal-voz');
+    btnMic.onclick = () => {
+        modal.style.display = 'flex';
+        const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        rec.lang = 'es-ES';
+        rec.start();
+        rec.onresult = async (e) => {
+            const nom = e.results[0][0].transcript;
+            await addDoc(collection(db, "perfiles"), { nombre: nom, drive_folder_id: DRIVE_ID, fecha: new Date() });
+            cerrarModal();
+        };
+    };
+    window.cerrarModal = () => modal.style.display = 'none';
+
+    // LÓGICA BOTÓN DESCARGA PWA
+    let promptInstala;
+    const contBtn = document.getElementById('contenedor-instalar');
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        promptInstala = e;
+        contBtn.style.display = 'block';
+    });
+
+    document.getElementById('btn-instalar').onclick = async () => {
+        if (promptInstala) {
+            promptInstala.prompt();
+            const { outcome } = await promptInstala.userChoice;
+            if (outcome === 'accepted') contBtn.style.display = 'none';
+        }
+    };
+
+    if (window.matchMedia('(display-mode: standalone)').matches) contBtn.style.display = 'none';
+
+    // SERVICE WORKER
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log(err));
+    }
+</script>
+</body>
+</html>
